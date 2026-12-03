@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CT Unesquina · Eventos</title>
+  <meta name="description" content="Agenda de eventos acadêmicos do Centro de Tecnologia da Unesquina.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="chuva.css">
+</head>
+<body>
+
+  <header class="topo">
+    <div class="container topo__linha">
+      <a href="#" class="marca" aria-label="CT Unesquina, início">
+        <!-- placa de esquina: poste, seta inclinada e placa em perspectiva -->
+        <svg class="marca__icone" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#7ee787"/>
+          <rect x="14.7" y="6" width="2.6" height="21" rx="1" fill="#0b0f14"/>
+          <rect x="13.8" y="3.8" width="4.4" height="2.4" rx="1.2" fill="#0b0f14"/>
+          <path d="M26 8.5 H9.5 L6.3 11.2 L9.5 13.9 H26 Z" fill="#0b0f14" stroke="#7ee787" stroke-width="1.2" stroke-linejoin="round" transform="rotate(-7 16 11.2)"/>
+          <path d="M16 16 L26 15.2 L26 19.2 L16 21.6 Z" fill="#0b0f14" fill-opacity="0.7" stroke="#7ee787" stroke-width="1" stroke-linejoin="round"/>
+        </svg>
+        <span class="marca__nome">Unesquina<small>Centro de Tecnologia</small></span>
+      </a>
+
+      <nav class="menu" aria-label="Principal">
+        <a href="#eventos">Eventos</a>
+        <a href="#cadastrar">Cadastrar</a>
+      </nav>
+
+      <span class="status" id="status-api" title="Conexão com a API">
+        <span class="status__ponto" aria-hidden="true"></span>
+        <span id="status-texto">conectando…</span>
+      </span>
+    </div>
+  </header>
+
+  <main>
+
+    <section class="hero">
+      <div class="container hero__grade">
+        <div>
+          <p class="rotulo">$ agenda --centro=tecnologia --ano=2026</p>
+          <h1 class="hero__titulo">Palestras, workshops e jornadas <span class="destaque">do CT.</span></h1>
+          <p class="hero__texto">
+            Tudo o que acontece no Centro de Tecnologia da Unesquina num lugar só.
+            Confira os próximos eventos ou cadastre o seu.
+          </p>
+          <div class="hero__acoes">
+            <a href="#eventos" class="botao botao--primario">Ver agenda</a>
+            <a href="#cadastrar" class="botao botao--fantasma">Cadastrar evento</a>
+          </div>
+        </div>
+
+        <aside class="proximo" id="proximo" aria-label="Próximo evento">
+          <!-- preenchido pelo script.js -->
+        </aside>
+      </div>
+    </section>
+
+    <section class="secao" id="eventos" aria-labelledby="eventos-titulo">
+      <div class="container">
+        <div class="secao__topo">
+          <div>
+            <p class="rotulo">GET /eventos</p>
+            <h2 id="eventos-titulo">Agenda de eventos</h2>
+          </div>
+
+          <div class="filtros" role="tablist" aria-label="Filtrar eventos">
+            <button class="filtro ativo" data-filtro="todos" role="tab" aria-selected="true">Todos <span id="n-todos">0</span></button>
+            <button class="filtro" data-filtro="proximos" role="tab" aria-selected="false">Próximos <span id="n-proximos">0</span></button>
+            <button class="filtro" data-filtro="encerrados" role="tab" aria-selected="false">Encerrados <span id="n-encerrados">0</span></button>
+          </div>
+        </div>
+
+        <ul class="ingressos" id="lista-eventos" aria-live="polite">
+          <!-- cards gerados pelo script.js -->
+        </ul>
+        <p class="vazio" id="vazio" hidden>Nenhum evento nesse filtro.</p>
+      </div>
+    </section>
+
+    <section class="secao secao--cadastro" id="cadastrar" aria-labelledby="cadastro-titulo">
+      <div class="container cadastro">
+        <div class="cadastro__info">
+          <p class="rotulo">POST /eventos</p>
+          <h2 id="cadastro-titulo">Cadastrar evento</h2>
+          <p>Preencha os dados e o evento entra na agenda na hora. Ao lado, o corpo da requisição que o site envia para a API.</p>
+
+          <pre class="codigo" aria-label="Prévia do JSON enviado"><code id="json-previa"></code></pre>
+        </div>
+
+        <form class="formulario" id="form-evento" novalidate>
+          <label class="campo">
+            <span>titulo <em>*</em></span>
+            <input type="text" name="titulo" maxlength="150" required placeholder="Semana da Engenharia">
+          </label>
+
+          <label class="campo">
+            <span>descricao</span>
+            <textarea name="descricao" rows="4" placeholder="Sobre o que é o evento?"></textarea>
+          </label>
+
+          <div class="campo-duplo">
+            <label class="campo">
+              <span>data_evento <em>*</em></span>
+              <input type="date" name="data_evento" required>
+            </label>
+            <label class="campo">
+              <span>local <em>*</em></span>
+              <input type="text" name="local" maxlength="100" required placeholder="Auditório Central">
+            </label>
+          </div>
+
+          <p class="aviso-erro" id="erro" role="alert" hidden></p>
+
+          <button type="submit" class="botao botao--primario botao--largo">Cadastrar evento</button>
+          <p class="sucesso" id="sucesso" role="status" hidden></p>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="rodape">
+    <div class="container rodape__linha">
+      <p><span class="rodape__marca">//</span> <strong>CT Unesquina</strong> · Centro de Tecnologia da Universidade de Esquina</p>
+      <p><span class="rodape__marca">//</span> Desenvolvimento Web · Ycaro Gabriell Borges e Icaro Moura Siani · 2026</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="chuva.js"></script>
+</body>
+</html>

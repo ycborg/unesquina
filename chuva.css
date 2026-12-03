@@ -1,0 +1,33 @@
+/* Chuva de binários: detalhe decorativo e estático, só no topo (hero).
+   Para desfazer, basta tirar o <link> e o <script> da chuva no index.html. */
+
+.chuva {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 65%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 65%, transparent);
+}
+
+.chuva__coluna {
+  position: absolute;
+  width: 48px; /* mesma largura da célula do quadriculado */
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+  white-space: pre;
+  color: var(--acento);
+  opacity: 0.2;
+  text-shadow: 0 0 6px rgba(126, 231, 135, 0.5);
+  /* rastro: some em cima, mais forte embaixo (a "cabeça" da gota) */
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 80%);
+  mask-image: linear-gradient(to bottom, transparent, #000 80%);
+}
+
+/* no celular, mais discreta */
+@media (max-width: 560px) {
+  .chuva__coluna { opacity: 0.13; }
+}

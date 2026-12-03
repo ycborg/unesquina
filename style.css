@@ -1,0 +1,630 @@
+/* ==========================================================
+   CT Unesquina — portal de eventos do Centro de Tecnologia
+   ========================================================== */
+
+:root {
+  --fundo: #0a0e14;
+  --superficie: #111822;
+  --superficie-2: #16202c;
+  --borda: #223042;
+  --texto: #e6edf3;
+  --texto-suave: #8b9bb0;
+  --acento: #7ee787;        /* verde terminal */
+  --acento-escuro: #0f2a17;
+  --alerta: #f0b849;        /* âmbar: hoje / amanhã */
+  --erro: #ff7b72;
+
+  --fonte: "Space Grotesk", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --raio: 14px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: var(--fonte);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+a { color: inherit; }
+
+/* o navegador põe a monoespaçada padrão dele (Consolas/Courier) em <code> e <pre>: aqui é sempre JetBrains Mono */
+code, pre, kbd, samp { font-family: var(--mono); }
+
+.container {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.rotulo {
+  margin: 0 0 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--acento);
+}
+
+h2 {
+  margin: 0;
+  font-size: clamp(1.6rem, 3.5vw, 2.25rem);
+  letter-spacing: -0.02em;
+}
+
+/* ---------- Topo ---------- */
+
+.topo {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(10, 14, 20, 0.85);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--borda);
+}
+
+.topo__linha {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  height: 64px;
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  text-decoration: none;
+}
+
+.marca__icone {
+  flex: none;
+  width: 34px;
+  height: 34px;
+}
+
+.marca__nome {
+  display: flex;
+  flex-direction: column;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.marca__nome small {
+  font-weight: 400;
+  font-size: 0.72rem;
+  color: var(--texto-suave);
+}
+
+.menu {
+  display: flex;
+  gap: 1.5rem;
+  margin-left: auto;
+}
+
+.menu a {
+  text-decoration: none;
+  color: var(--texto-suave);
+  font-weight: 500;
+}
+
+.menu a:hover { color: var(--texto); }
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--texto-suave);
+}
+
+.status__ponto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--alerta);
+  box-shadow: 0 0 0 3px rgba(240, 184, 73, 0.2);
+}
+
+.status--online .status__ponto { background: var(--acento); box-shadow: 0 0 0 3px rgba(126, 231, 135, 0.2); }
+.status--offline .status__ponto { background: var(--erro); box-shadow: 0 0 0 3px rgba(255, 123, 114, 0.2); }
+
+/* ---------- Hero ---------- */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  padding: 4.5rem 0 3.5rem;
+}
+
+/* quadriculado sem linha divisória: some aos poucos e termina perto do "GET /eventos" */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -3rem;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, var(--borda) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(var(--borda) 1px, transparent 1px) 0 0 / 48px 48px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 45%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 45%, transparent);
+}
+
+.hero__grade {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 3rem;
+  align-items: center;
+}
+
+.hero__titulo {
+  margin: 0;
+  font-size: clamp(2.3rem, 5.5vw, 4rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.destaque { color: var(--acento); }
+
+.hero__texto {
+  max-width: 34rem;
+  margin: 1.25rem 0 2rem;
+  font-size: 1.1rem;
+  color: var(--texto-suave);
+}
+
+.hero__acoes { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+
+/* ---------- Botões ---------- */
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1.3rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.1s, background 0.15s, border-color 0.15s;
+}
+
+.botao:active { transform: scale(0.98); }
+
+.botao--primario { background: var(--acento); color: var(--fundo); }
+.botao--primario:hover { background: #9af0a1; }
+
+/* fundo sólido, um tom abaixo da página: esconde o quadriculado e a chuva atrás do botão */
+.botao--fantasma { background: #06090d; border-color: var(--borda); color: var(--texto); }
+.botao--fantasma:hover { border-color: var(--texto-suave); }
+
+.botao--largo { width: 100%; }
+.botao:disabled { opacity: 0.6; cursor: wait; }
+
+/* ---------- Card "próximo evento" ---------- */
+
+.proximo {
+  position: relative;
+  padding: 1.5rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: linear-gradient(160deg, var(--superficie-2), var(--superficie));
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+}
+
+.proximo__rotulo {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--texto-suave);
+}
+
+.proximo__rotulo b { color: var(--alerta); font-weight: 600; }
+
+.proximo h3 {
+  margin: 1rem 0 0.5rem;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.proximo__meta {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+.proximo__hoje {
+  margin: 1.5rem 0 0;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--alerta);
+  border-radius: 10px;
+  background: rgba(240, 184, 73, 0.08);
+  font-family: var(--mono);
+  color: var(--alerta);
+}
+
+.contador {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem;
+  margin-top: 1.5rem;
+}
+
+.contador div {
+  padding: 0.7rem 0.4rem;
+  text-align: center;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: var(--fundo);
+}
+
+.contador strong {
+  display: block;
+  font-family: var(--mono);
+  font-size: 1.6rem;
+  color: var(--acento);
+  line-height: 1.1;
+}
+
+.contador span {
+  font-size: 0.72rem;
+  color: var(--texto-suave);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* ---------- Seções ---------- */
+
+.secao {
+  padding: 4rem 0;
+  /* o menu fixo tem 64px: sem isto, o link para a seção a esconde atrás dele */
+  scroll-margin-top: 64px;
+}
+
+.secao__topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.filtros {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: var(--superficie);
+}
+
+.filtro {
+  padding: 0.45rem 0.85rem;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--texto-suave);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.filtro span {
+  margin-left: 0.3rem;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
+.filtro:hover { color: var(--texto); }
+.filtro.ativo { background: var(--superficie-2); color: var(--texto); box-shadow: inset 0 0 0 1px var(--borda); }
+
+/* ---------- Ingressos (cards de evento) ---------- */
+
+.ingressos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr));
+  gap: 1rem;
+}
+
+.ingresso {
+  /* largura do canhoto = posição dos furos (centro da linha tracejada) */
+  --canhoto: 96px;
+  --furo: 8px; /* raio do buraco; o contorno de 1px fica logo depois dele */
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--canhoto) 1fr;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  /* Furos de verdade: a máscara deixa o card transparente nos dois meio-círculos, com borda e tudo.
+     Assim nenhuma linha aparece lá dentro, em qualquer fundo, transparência ou posição (hover). */
+  -webkit-mask:
+    radial-gradient(circle at var(--canhoto) 0, transparent var(--furo), #000 calc(var(--furo) + 0.5px)),
+    radial-gradient(circle at var(--canhoto) 100%, transparent var(--furo), #000 calc(var(--furo) + 0.5px));
+  -webkit-mask-composite: source-in;
+  mask:
+    radial-gradient(circle at var(--canhoto) 0, transparent var(--furo), #000 calc(var(--furo) + 0.5px)),
+    radial-gradient(circle at var(--canhoto) 100%, transparent var(--furo), #000 calc(var(--furo) + 0.5px));
+  mask-composite: intersect;
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.ingresso:hover { border-color: #33465e; transform: translateY(-2px); }
+
+/* canhoto com a data */
+.ingresso__canhoto {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem 0.5rem;
+  background: var(--superficie-2);
+  border-right: 2px dashed var(--borda);
+  /* cantos da esquerda acompanham o card (que não corta mais o conteúdo) */
+  border-radius: calc(var(--raio) - 1px) 0 0 calc(var(--raio) - 1px);
+  font-family: var(--mono);
+  text-align: center;
+}
+
+/* Contorno dos furos: um anel de 1px em volta do buraco da máscara (centrado na borda do card,
+   sobre a linha tracejada). Só a metade de dentro do card aparece (clip-path). */
+.ingresso__canhoto::before,
+.ingresso__canhoto::after {
+  content: "";
+  position: absolute;
+  right: -10px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid var(--borda);
+  transition: border-color 0.15s;
+}
+.ingresso__canhoto::before { top: -10px; clip-path: inset(50% -1px -1px -1px); }
+.ingresso__canhoto::after { bottom: -10px; clip-path: inset(-1px -1px 50% -1px); }
+
+/* no hover a borda do card clareia: o contorno do furo acompanha */
+.ingresso:hover .ingresso__canhoto::before,
+.ingresso:hover .ingresso__canhoto::after { border-color: #33465e; }
+
+.ingresso__dia {
+  font-size: 2.1rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--texto);
+}
+
+.ingresso__mes {
+  margin-top: 0.3rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: var(--acento);
+}
+
+.ingresso__semana {
+  font-size: 0.7rem;
+  color: var(--texto-suave);
+}
+
+.ingresso__corpo { padding: 1.1rem 1.25rem; }
+
+.ingresso__tag {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  border: 1px solid currentColor;
+}
+
+.tag--breve { color: var(--alerta); }
+.tag--futuro { color: var(--acento); }
+.tag--fim { color: var(--texto-suave); }
+
+.ingresso h3 {
+  margin: 0.55rem 0 0.35rem;
+  font-size: 1.2rem;
+  line-height: 1.25;
+}
+
+.ingresso__descricao {
+  margin: 0 0 0.8rem;
+  font-size: 0.93rem;
+  color: var(--texto-suave);
+}
+
+.ingresso__local {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--texto);
+}
+
+.ingresso__local::before { content: "@ "; color: var(--acento); }
+
+.ingresso--encerrado { opacity: 0.55; }
+.ingresso--encerrado .ingresso__mes { color: var(--texto-suave); }
+
+/* destaque do recém-cadastrado na própria borda (a máscara dos furos cortaria uma sombra por fora) */
+.ingresso--novo { animation: entrar 0.5s ease both; border-color: var(--acento); }
+.ingresso--novo .ingresso__canhoto::before,
+.ingresso--novo .ingresso__canhoto::after { border-color: var(--acento); }
+
+@keyframes entrar {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+.vazio {
+  padding: 2rem;
+  border: 1px dashed var(--borda);
+  border-radius: var(--raio);
+  text-align: center;
+  color: var(--texto-suave);
+  font-family: var(--mono);
+}
+
+/* ---------- Cadastro ---------- */
+
+.secao--cadastro {
+  /* última seção: altura de uma tela (menos o menu) para o link "Cadastrar" conseguir trazê-la ao topo */
+  min-height: calc(100vh - 64px);
+  border-top: 1px solid var(--borda);
+  background: linear-gradient(180deg, var(--superficie) 0%, var(--fundo) 100%);
+}
+
+.cadastro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 3rem;
+  align-items: start;
+}
+
+.cadastro__info > p:not(.rotulo) { color: var(--texto-suave); }
+
+.codigo {
+  margin: 1.5rem 0 0;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--fundo);
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  line-height: 1.7;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.codigo .k { color: #79c0ff; }   /* chave */
+.codigo .s { color: #a5d6ff; }   /* string */
+.codigo .v { color: var(--texto-suave); font-style: italic; } /* vazio */
+
+.formulario {
+  padding: 1.75rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+
+.campo { display: block; margin-bottom: 1.1rem; }
+
+/* rótulos = nomes dos campos da API (os mesmos do JSON ao lado), em fonte de código */
+.campo span {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  color: var(--texto-suave);
+}
+
+.campo em { color: var(--acento); font-style: normal; }
+
+.campo input,
+.campo textarea {
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: var(--fundo);
+  color: var(--texto);
+  font: inherit;
+  color-scheme: dark;
+}
+
+.campo textarea { resize: vertical; }
+
+.campo input:focus,
+.campo textarea:focus {
+  outline: none;
+  border-color: var(--acento);
+  box-shadow: 0 0 0 3px rgba(126, 231, 135, 0.15);
+}
+
+.campo-duplo { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+.aviso-erro { margin: 0 0 1rem; color: var(--erro); font-size: 0.9rem; }
+.sucesso { margin: 0.9rem 0 0; color: var(--acento); font-family: var(--mono); font-size: 0.85rem; }
+
+/* ---------- Rodapé ---------- */
+
+/* rodapé como linhas de comentário no terminal */
+.rodape {
+  border-top: 1px solid var(--borda);
+  padding: 1.75rem 0;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--texto-suave);
+}
+
+.rodape strong { color: var(--texto); font-weight: 600; }
+.rodape__marca { color: var(--acento); }
+
+.rodape__linha {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.rodape p { margin: 0; }
+
+/* ---------- Responsivo ---------- */
+
+@media (max-width: 900px) {
+  .hero__grade, .cadastro { grid-template-columns: 1fr; gap: 2rem; }
+  .hero { padding: 3rem 0 2.5rem; }
+}
+
+@media (max-width: 560px) {
+  /* mais respiro nas laterais */
+  .container { padding: 0 1.35rem; }
+
+  /* quadriculado mais fraco: na tela estreita o texto fica todo por cima das linhas */
+  .hero::before { opacity: 0.4; }
+
+  .menu { display: none; }
+  .status { margin-left: auto; }
+
+  /* ingressos mais compactos */
+  .ingressos { gap: 0.75rem; }
+  .ingresso { --canhoto: 66px; }
+  .ingresso__canhoto { padding: 0.75rem 0.35rem; }
+  .ingresso__dia { font-size: 1.45rem; }
+  .ingresso__mes { font-size: 0.68rem; }
+  .ingresso__corpo { padding: 0.85rem 1rem; }
+  .ingresso h3 { margin: 0.45rem 0 0.25rem; font-size: 1.02rem; }
+  .ingresso__descricao {
+    margin-bottom: 0.6rem;
+    font-size: 0.85rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .ingresso__local { font-size: 0.75rem; }
+  .campo-duplo { grid-template-columns: 1fr; gap: 0; }
+  .filtros { width: 100%; }
+  .filtro { flex: 1; padding: 0.45rem 0.25rem; font-size: 0.82rem; white-space: nowrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .ingresso, .ingresso--novo { transition: none; animation: none; }
+}
