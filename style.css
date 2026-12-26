@@ -134,6 +134,7 @@ h2 {
 }
 
 .status--online .status__ponto { background: var(--acento); box-shadow: 0 0 0 3px rgba(126, 231, 135, 0.2); }
+.status--demo .status__ponto { background: var(--alerta); box-shadow: 0 0 0 3px rgba(240, 184, 73, 0.2); }
 .status--offline .status__ponto { background: var(--erro); box-shadow: 0 0 0 3px rgba(255, 123, 114, 0.2); }
 
 /* ---------- Hero ---------- */
@@ -498,6 +499,7 @@ h2 {
 }
 
 .cadastro__info > p:not(.rotulo) { color: var(--texto-suave); }
+.cadastro__info > .aviso-demo { margin: 1rem 0 0; font-size: 0.88rem; }
 
 .codigo {
   margin: 1.5rem 0 0;

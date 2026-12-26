@@ -3,10 +3,13 @@
 
 // ---------- endereço da API ----------
 // Rodando no próprio computador (localhost) usa a API local; publicado usa a URL pública.
-const API_PRODUCAO = "https://api-unesquina.duckdns.org";
+// A API pública foi desligada depois da entrega do trabalho. Sem URL, o site entra no modo
+// demonstração (demo.js). Para testar esse modo em localhost, abra com "?demo" no endereço.
+const API_PRODUCAO = "";
 const API_LOCAL = "http://localhost:3010";
 const EM_LOCALHOST = ["localhost", "127.0.0.1"].includes(location.hostname);
 const API_URL = EM_LOCALHOST ? API_LOCAL : API_PRODUCAO;
+const MODO_DEMO = !API_URL || new URLSearchParams(location.search).has("demo");
 
 let eventos = [];
 
@@ -32,6 +35,7 @@ let timerContador = null;
 // ---------- comunicação com a API ----------
 
 async function api(caminho, opcoes = {}) {
+  if (MODO_DEMO) return apiDemo(caminho, opcoes);
   const resposta = await fetch(API_URL + caminho, {
     ...opcoes,
     headers: { "Content-Type": "application/json", ...(opcoes.headers || {}) },
@@ -47,6 +51,12 @@ async function api(caminho, opcoes = {}) {
 }
 
 function marcarStatus(online) {
+  if (MODO_DEMO) {
+    status.classList.add("status--demo");
+    status.title = "A API foi desligada após a entrega do trabalho";
+    statusTexto.textContent = "demonstração";
+    return;
+  }
   status.classList.toggle("status--online", online);
   status.classList.toggle("status--offline", !online);
   statusTexto.textContent = online ? "API online" : "API offline";
@@ -298,7 +308,9 @@ form.addEventListener("submit", async (e) => {
     renderizarLista();
     renderizarProximo();
     marcarStatus(true);
-    sucesso.textContent = `201 Created · "${novo.titulo}" entrou na agenda.`;
+    sucesso.textContent = MODO_DEMO
+      ? `"${novo.titulo}" entrou na agenda, só neste navegador.`
+      : `201 Created · "${novo.titulo}" entrou na agenda.`;
     sucesso.hidden = false;
   } catch (falha) {
     if (falha.campos) {
@@ -318,6 +330,8 @@ form.addEventListener("submit", async (e) => {
 
 // ---------- início ----------
 
+document.getElementById("ano").textContent = new Date().getFullYear();
+document.getElementById("aviso-demo").hidden = !MODO_DEMO;
 atualizarJson();
 carregarEventos();
-setInterval(verificarSaude, 60000);
+if (!MODO_DEMO) setInterval(verificarSaude, 60000);

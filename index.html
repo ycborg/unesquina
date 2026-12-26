@@ -45,7 +45,7 @@
     <section class="hero">
       <div class="container hero__grade">
         <div>
-          <p class="rotulo">$ agenda --centro=tecnologia --ano=2026</p>
+          <p class="rotulo">$ agenda --centro=tecnologia --ano=<span id="ano">2026</span></p>
           <h1 class="hero__titulo">Palestras, workshops e jornadas <span class="destaque">do CT.</span></h1>
           <p class="hero__texto">
             Tudo o que acontece no Centro de Tecnologia da Unesquina num lugar só.
@@ -93,6 +93,7 @@
           <p>Preencha os dados e o evento entra na agenda na hora. Ao lado, o corpo da requisição que o site envia para a API.</p>
 
           <pre class="codigo" aria-label="Prévia do JSON enviado"><code id="json-previa"></code></pre>
+          <p class="aviso-demo" id="aviso-demo" hidden>Este site está em modo demonstração: a API foi desligada após a entrega do trabalho. O que você cadastrar fica salvo só neste navegador.</p>
         </div>
 
         <form class="formulario" id="form-evento" novalidate>
@@ -134,6 +135,7 @@
     </div>
   </footer>
 
+  <script src="demo.js"></script>
   <script src="script.js"></script>
   <script src="chuva.js"></script>
 </body>
